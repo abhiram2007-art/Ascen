@@ -9,7 +9,7 @@ import '../services/notification_service.dart';
 import '../config/constants.dart';
 
 Future<void> showQuestCompletionDialog(
-  BuildContext context,
+  BuildContext screenContext,
   QuestModel quest,
   String userId,
   QuestProvider questProvider,
@@ -19,11 +19,11 @@ Future<void> showQuestCompletionDialog(
   int selectedMinutes = 30;
 
   await showDialog(
-    context: context,
+    context: screenContext,
     barrierDismissible: false,
     builder: (dialogContext) {
       return StatefulBuilder(
-        builder: (context, setState) {
+        builder: (dialogStateContext, setDialogState) {
           return AlertDialog(
             backgroundColor: const Color(0xFF0F172A),
             shape: RoundedRectangleBorder(
@@ -89,7 +89,7 @@ Future<void> showQuestCompletionDialog(
                         ),
                         onSelected: (val) {
                           if (val) {
-                            setState(() {
+                            setDialogState(() {
                               selectedMinutes = mins;
                               timeController.text = mins.toString();
                             });
@@ -105,7 +105,7 @@ Future<void> showQuestCompletionDialog(
                     keyboardType: TextInputType.number,
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                     onChanged: (val) {
-                      setState(() {
+                      setDialogState(() {
                         selectedMinutes = int.tryParse(val) ?? 0;
                       });
                     },
@@ -171,7 +171,7 @@ Future<void> showQuestCompletionDialog(
                 ),
                 onPressed: () async {
                   final int timeSpent = int.tryParse(timeController.text.trim()) ?? selectedMinutes;
-                  final achievementProvider = Provider.of<AchievementProvider>(context, listen: false);
+                  final achievementProvider = Provider.of<AchievementProvider>(screenContext, listen: false);
 
                   Navigator.pop(dialogContext);
 
@@ -193,10 +193,10 @@ Future<void> showQuestCompletionDialog(
                   // 3. Update streak
                   await playerProvider.updateStreak(userId);
 
-                  // 4. Show success confirmation banner
-                  if (context.mounted) {
+                  // 4. Show success confirmation banner directly on screenContext
+                  if (screenContext.mounted) {
                     final currentTotal = playerProvider.user?.totalXP ?? 0;
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    ScaffoldMessenger.of(screenContext).showSnackBar(
                       SnackBar(
                         backgroundColor: const Color(0xFF0F172A),
                         behavior: SnackBarBehavior.floating,

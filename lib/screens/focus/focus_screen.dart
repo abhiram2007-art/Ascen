@@ -104,7 +104,7 @@ class _FocusScreenState extends State<FocusScreen> with TickerProviderStateMixin
           widget.quest.id,
           timeSpentMins: timeSpentMins,
         );
-        await playerProvider.addXP(
+        final int earnedXP = await playerProvider.addXP(
           userId: userId,
           difficulty: widget.quest.difficulty,
           statType: widget.quest.statType,
@@ -123,39 +123,40 @@ class _FocusScreenState extends State<FocusScreen> with TickerProviderStateMixin
             guildId: playerProvider.user!.guildId,
           );
         }
-      }
-    }
-    
-    if (mounted) {
-      // Show success dialog
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => AlertDialog(
-          backgroundColor: AppColors.background,
-          shape: RoundedRectangleBorder(
-            side: const BorderSide(color: AppColors.cyan),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          title: Text(
-            'SYSTEM ALERT',
-            style: GoogleFonts.orbitron(color: AppColors.cyan, fontWeight: FontWeight.bold),
-          ),
-          content: Text(
-            'Focus session complete.\nQuest [${widget.quest.title}] has been marked complete!',
-            style: const TextStyle(color: Colors.white),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Close dialog
-                Navigator.of(context).pop(); // Go back to Home
-              },
-              child: Text('ACCEPT', style: GoogleFonts.rajdhani(color: AppColors.cyan, fontSize: 18, fontWeight: FontWeight.bold)),
+
+        if (mounted) {
+          // Show success dialog
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => AlertDialog(
+              backgroundColor: AppColors.background,
+              shape: RoundedRectangleBorder(
+                side: const BorderSide(color: AppColors.cyan),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              title: Text(
+                'SYSTEM ALERT',
+                style: GoogleFonts.orbitron(color: AppColors.cyan, fontWeight: FontWeight.bold),
+              ),
+              content: Text(
+                'Focus session complete!\nQuest [${widget.quest.title}] has been cleared.\n\n+$earnedXP EXP ADDED!\nTotal: ${playerProvider.user?.totalXP ?? 0} EXP',
+                style: const TextStyle(color: Colors.white, height: 1.5),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(); // Close dialog
+                    Navigator.of(context).pop(); // Go back to Home
+                  },
+                  child: Text('ACCEPT', style: GoogleFonts.rajdhani(color: AppColors.cyan, fontSize: 18, fontWeight: FontWeight.bold)),
+                ),
+              ],
             ),
-          ],
-        ),
-      );
+          );
+        }
+        return;
+      }
     }
   }
 
